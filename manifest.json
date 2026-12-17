@@ -1,0 +1,25 @@
+{
+  "name": "ngalamtrans Operator",
+  "short_name": "NT Operator",
+  "description": "Aplikasi antarmuka operator & notifikasi pesanan ngalamtrans",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#14161A",
+  "theme_color": "#17181C",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%2317181C'/%3E%3Crect x='24' y='52' width='144' height='88' rx='18' fill='%23FFC21A'/%3E%3Ctext x='96' y='108' font-family='Arial,sans-serif' font-size='44' font-weight='900' text-anchor='middle' fill='%2314161A'%3ENT%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%2317181C'/%3E%3Crect x='56' y='136' width='400' height='240' rx='48' fill='%23FFC21A'/%3E%3Ctext x='256' y='286' font-family='Arial,sans-serif' font-size='118' font-weight='900' text-anchor='middle' fill='%2314161A'%3ENT%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
