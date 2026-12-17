@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#17181C" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ngalamtrans Operator</title>
@@ -277,7 +278,6 @@
       font-size: 14px;
     }
 
-    /* Modal Input Nominal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -345,9 +345,9 @@
         <span>ngalamtrans Operator</span>
       </div>
       <div class="header-actions">
-        <button id="btnNotif" class="icon-btn" title="Aktifkan Notifikasi">🔔 Notif</button>
-        <button id="btnPast" class="icon-btn" title="Tandai Lewat Tanggal">🗓️ Lewat</button>
-        <button id="btnRefresh" class="icon-btn" title="Muat Ulang">🔄</button>
+        <button id="btnNotif" class="icon-btn" type="button" title="Aktifkan Notifikasi">🔔 Notif</button>
+        <button id="btnPast" class="icon-btn" type="button" title="Tandai Lewat Tanggal">🗓️ Lewat</button>
+        <button id="btnRefresh" class="icon-btn" type="button" title="Muat Ulang">🔄</button>
       </div>
     </div>
 
@@ -356,18 +356,18 @@
     </div>
 
     <div class="filter-row">
-      <button class="chip active" data-filter="active">Aktif (Sembunyikan Selesai/Batal)</button>
-      <button class="chip" data-filter="all">Semua Pesanan</button>
-      <button class="chip" data-filter="verify">Menunggu Verifikasi</button>
-      <button class="chip" data-filter="dp">Menunggu Bayar / DP</button>
-      <button class="chip" data-filter="sched">Menunggu Jadwal</button>
-      <button class="chip" data-filter="done">Selesai / Batal</button>
+      <button class="chip active" type="button" data-filter="active">Aktif (Sembunyikan Selesai/Batal)</button>
+      <button class="chip" type="button" data-filter="all">Semua Pesanan</button>
+      <button class="chip" type="button" data-filter="verify">Menunggu Verifikasi</button>
+      <button class="chip" type="button" data-filter="dp">Menunggu Bayar / DP</button>
+      <button class="chip" type="button" data-filter="sched">Menunggu Jadwal</button>
+      <button class="chip" type="button" data-filter="done">Selesai / Batal</button>
     </div>
   </header>
 
   <div id="newOrderBanner" class="new-alert-banner">
     <span id="newOrderText">Pesanan baru masuk!</span>
-    <button id="btnDismissBanner" class="icon-btn">OK</button>
+    <button id="btnDismissBanner" class="icon-btn" type="button">OK</button>
   </div>
 
   <div class="meta-strip">
@@ -377,15 +377,14 @@
 
   <main id="ordersList" class="list-wrap"></main>
 
-  <!-- Modal Input Nominal DP / Pelunasan -->
   <div id="amountModal" class="modal-backdrop">
     <div class="modal-card">
       <h3 id="modalTitle" class="modal-title">Konfirmasi Pembayaran</h3>
       <p id="modalDesc" class="modal-desc"></p>
       <input id="modalAmountInput" class="modal-input" type="number" inputmode="numeric" placeholder="Masukkan nominal (Rp)" />
       <div class="btn-row">
-        <button id="btnModalCancel" class="btn btn-ghost">Batal</button>
-        <button id="btnModalConfirm" class="btn btn-yellow">Simpan</button>
+        <button id="btnModalCancel" class="btn btn-ghost" type="button">Batal</button>
+        <button id="btnModalConfirm" class="btn btn-yellow" type="button">Simpan</button>
       </div>
     </div>
   </div>
@@ -421,7 +420,9 @@
       elToast.textContent = msg;
       elToast.style.display = "block";
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { elToast.style.display = "none"; }, 2800);
+      showToast._t = setTimeout(function () {
+        elToast.style.display = "none";
+      }, 2800);
     }
 
     function fmtRp(n) {
@@ -429,9 +430,15 @@
     }
 
     function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, (m) => ({
-        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
-      }[m]));
+      return String(s || "").replace(/[&<>"']/g, function (m) {
+        return {
+          "&": "&",
+          "<": "<",
+          ">": ">",
+          '"': """,
+          "'": "'"
+        }[m];
+      });
     }
 
     function playAlertBeep() {
@@ -458,11 +465,11 @@
 
       const first = newItems[0];
       const title = newItems.length === 1
-        ? `Pesanan Baru: ${first.bookingCode}`
-        : `${newItems.length} Pesanan Baru Masuk`;
-      const body = `${first.name} · ${first.vehicle} (${first.pickupDate})`;
+        ? "Pesanan Baru: " + first.bookingCode
+        : newItems.length + " Pesanan Baru Masuk";
+      const body = first.name + " · " + first.vehicle + " (" + first.pickupDate + ")";
 
-      elBannerText.textContent = `🔔 ${title} — ${body}`;
+      elBannerText.textContent = "🔔 " + title + " — " + body;
       elBanner.style.display = "flex";
 
       if ("Notification" in window && Notification.permission === "granted") {
@@ -470,12 +477,12 @@
           const reg = await navigator.serviceWorker?.getRegistration();
           if (reg && reg.showNotification) {
             await reg.showNotification(title, {
-              body,
+              body: body,
               tag: "nt-new-order",
               renotify: true
             });
           } else {
-            new Notification(title, { body });
+            new Notification(title, { body: body });
           }
         } catch (_) {}
       }
@@ -495,7 +502,7 @@
       }
     }
 
-    elNotifBtn.addEventListener("click", async () => {
+    elNotifBtn.addEventListener("click", async function () {
       if (!("Notification" in window)) {
         showToast("Perangkat ini tidak mendukung Web Notification.");
         return;
@@ -509,7 +516,7 @@
       showToast(perm === "granted" ? "Notifikasi diaktifkan!" : "Izin notifikasi belum diberikan.");
     });
 
-    document.getElementById("btnDismissBanner").addEventListener("click", () => {
+    document.getElementById("btnDismissBanner").addEventListener("click", function () {
       elBanner.style.display = "none";
     });
 
@@ -527,10 +534,10 @@
       } catch (_) {}
     }
 
-    async function fetchOrders(silent = false) {
+    async function fetchOrders(silent) {
       if (!silent) elCountInfo.textContent = "Menyinkronkan data...";
       try {
-        const res = await fetch(`${API_URL}?action=operator_list&_=${Date.now()}`);
+        const res = await fetch(API_URL + "?action=operator_list&_=" + Date.now());
         const json = await res.json();
         if (json.status !== "success") throw new Error(json.message || "Gagal memuat pesanan");
 
@@ -539,19 +546,19 @@
         const isFirstLoad = seen.size === 0 && orders.length === 0;
 
         if (!isFirstLoad) {
-          const brandNew = incoming.filter((o) => !seen.has(o.bookingCode));
+          const brandNew = incoming.filter(function (o) { return !seen.has(o.bookingCode); });
           if (brandNew.length > 0) {
-            brandNew.forEach((o) => highlightedCodes.add(o.bookingCode));
+            brandNew.forEach(function (o) { highlightedCodes.add(o.bookingCode); });
             triggerNewOrderNotification(brandNew);
           }
         }
 
-        incoming.forEach((o) => seen.add(o.bookingCode));
+        incoming.forEach(function (o) { seen.add(o.bookingCode); });
         saveSeenCodes(seen);
 
         orders = incoming;
         const now = new Date();
-        elLastSyncInfo.textContent = `Update ${now.toTimeString().slice(0, 8)}`;
+        elLastSyncInfo.textContent = "Update " + now.toTimeString().slice(0, 8);
         renderOrders();
       } catch (err) {
         if (!silent) showToast("Gagal memuat: " + err.message);
@@ -579,90 +586,82 @@
 
     function renderOrders() {
       const q = searchQuery.trim().toLowerCase();
-      const filtered = orders.filter((o) => {
+      const filtered = orders.filter(function (o) {
         if (!matchesFilter(o)) return false;
         if (!q) return true;
         return (
-          o.bookingCode.toLowerCase().includes(q) ||
-          o.name.toLowerCase().includes(q) ||
-          o.phone.toLowerCase().includes(q) ||
-          o.vehicle.toLowerCase().includes(q) ||
-          o.statusBadge.toLowerCase().includes(q)
+          String(o.bookingCode || "").toLowerCase().includes(q) ||
+          String(o.name || "").toLowerCase().includes(q) ||
+          String(o.phone || "").toLowerCase().includes(q) ||
+          String(o.vehicle || "").toLowerCase().includes(q) ||
+          String(o.statusBadge || "").toLowerCase().includes(q)
         );
       });
 
-      elCountInfo.textContent = `Menampilkan ${filtered.length} dari ${orders.length} pesanan`;
+      elCountInfo.textContent = "Menampilkan " + filtered.length + " dari " + orders.length + " pesanan";
 
       if (!filtered.length) {
-        elList.innerHTML = `<div class="empty-state">Tidak ada pesanan pada filter ini.</div>`;
+        elList.innerHTML = '<div class="empty-state">Tidak ada pesanan pada filter ini.</div>';
         return;
       }
 
-      elList.innerHTML = filtered.map((o) => {
+      elList.innerHTML = filtered.map(function (o) {
         const isNew = highlightedCodes.has(o.bookingCode);
         let actionButtons = "";
 
         if (o.stage === "Action") {
-          actionButtons = `
-            <button class="btn btn-yellow" onclick="onVerify('${esc(o.bookingCode)}')">✓ Verifikasi & Invoice</button>
-            <button class="btn btn-red" onclick="onReject('${esc(o.bookingCode)}')">Tolak</button>
-          `;
+          actionButtons =
+            '<button class="btn btn-yellow" type="button" onclick="onVerify(\'' + esc(o.bookingCode) + '\')">✓ Verifikasi & Invoice</button>' +
+            '<button class="btn btn-red" type="button" onclick="onReject(\'' + esc(o.bookingCode) + '\')">Tolak</button>';
         } else if (o.stage === "Konfirmasi DP") {
-          actionButtons = `
-            <button class="btn btn-yellow" onclick="openDpModal('${esc(o.bookingCode)}')">💰 Proses DP / Lunas</button>
-            <button class="btn btn-red" onclick="onReject('${esc(o.bookingCode)}')">Tolak</button>
-          `;
+          actionButtons =
+            '<button class="btn btn-yellow" type="button" onclick="openDpModal(\'' + esc(o.bookingCode) + '\')">💰 Proses DP / Lunas</button>' +
+            '<button class="btn btn-red" type="button" onclick="onReject(\'' + esc(o.bookingCode) + '\')">Tolak</button>';
         } else if (o.stage === "Lunas") {
-          actionButtons = `
-            <button class="btn btn-blue" onclick="openSettleModal('${esc(o.bookingCode)}')">✅ Proses Lunas</button>
-          `;
+          actionButtons =
+            '<button class="btn btn-blue" type="button" onclick="openSettleModal(\'' + esc(o.bookingCode) + '\')">✅ Proses Lunas</button>';
         } else if (o.stage === "Selesai / Lunas") {
-          actionButtons = `<span class="badge b-done" style="padding:9px 12px;flex:1;">Selesai / Lunas</span>`;
+          actionButtons = '<span class="badge b-done" style="padding:9px 12px;flex:1;">Selesai / Lunas</span>';
         } else {
-          actionButtons = `<span class="badge b-cancel" style="padding:9px 12px;flex:1;">Dibatalkan / Ditolak</span>`;
+          actionButtons = '<span class="badge b-cancel" style="padding:9px 12px;flex:1;">Dibatalkan / Ditolak</span>';
         }
 
         const waBtn = o.waLink
-          ? `<a class="btn btn-wa" href="${esc(o.waLink)}" target="_blank" rel="noopener">💬 ${esc(o.waLabel || "Kirim WA")}</a>`
+          ? '<a class="btn btn-wa" href="' + esc(o.waLink) + '" target="_blank" rel="noopener">💬 ' + esc(o.waLabel || "Kirim WA") + '</a>'
           : "";
 
         const invBtn = o.invoiceUrl
-          ? `<a class="btn btn-ghost" href="${esc(o.invoiceUrl)}" target="_blank" rel="noopener">📄 PDF</a>`
+          ? '<a class="btn btn-ghost" href="' + esc(o.invoiceUrl) + '" target="_blank" rel="noopener">📄 PDF</a>'
           : "";
 
-        return `
-          <article class="card ${isNew ? "is-new" : ""}">
-            <div class="card-top">
-              <div>
-                <div class="code-box">${esc(o.bookingCode)} ${isNew ? '<span class="badge b-verify">BARU</span>' : ""}</div>
-              </div>
-              <span class="badge ${badgeClass(o.stage)}">${esc(o.statusBadge)}</span>
-            </div>
-
-            <div class="info-block">
-              <div class="name">${esc(o.name)} <span class="sub">(${esc(o.phone)})</span></div>
-              <div>${esc(o.vehicle)} · <strong>${esc(o.withDriver)}</strong></div>
-              <div class="sub">${esc(o.pickupDate)} s/d ${esc(o.returnDate)} (${esc(o.days)} hr) · Jam ${esc(o.pickupTime)}</div>
-            </div>
-
-            <div class="finance-box">
-              <div class="finance-grid">
-                <span>Total: <strong>Rp ${fmtRp(o.total)}</strong></span>
-                <span>DP Min: <strong>Rp ${fmtRp(o.dpMin)}</strong></span>
-              </div>
-              <div class="finance-grid" style="margin-top:3px;">
-                <span>Bayar: <strong>Rp ${fmtRp(o.paidAmount)}</strong></span>
-                <span>Sisa: <strong>Rp ${fmtRp(o.remainingBalance)}</strong></span>
-              </div>
-            </div>
-
-            <div class="btn-row">
-              ${actionButtons}
-              ${waBtn}
-              ${invBtn}
-            </div>
-          </article>
-        `;
+        return (
+          '<article class="card ' + (isNew ? "is-new" : "") + '">' +
+            '<div class="card-top">' +
+              '<div class="code-box">' + esc(o.bookingCode) + (isNew ? ' <span class="badge b-verify">BARU</span>' : "") + '</div>' +
+              '<span class="badge ' + badgeClass(o.stage) + '">' + esc(o.statusBadge) + '</span>' +
+            '</div>' +
+            '<div class="info-block">' +
+              '<div class="name">' + esc(o.name) + ' <span class="sub">(' + esc(o.phone) + ')</span></div>' +
+              '<div>' + esc(o.vehicle) + ' · <strong>' + esc(o.withDriver) + '</strong></div>' +
+              '<div class="sub">' + esc(o.pickupDate) + ' s/d ' + esc(o.returnDate) + ' (' + esc(o.days) + ' hr) · Jam ' + esc(o.pickupTime) + '</div>' +
+            '</div>' +
+            '<div class="finance-box">' +
+              '<div class="finance-grid">' +
+                '<span>Total: <strong>Rp ' + fmtRp(o.total) + '</strong></span>' +
+                '<span>DP Min: <strong>Rp ' + fmtRp(o.dpMin) + '</strong></span>' +
+              '</div>' +
+              '<div class="finance-grid" style="margin-top:3px;">' +
+                '<span>Bayar: <strong>Rp ' + fmtRp(o.paidAmount) + '</strong></span>' +
+                '<span>Sisa: <strong>Rp ' + fmtRp(o.remainingBalance) + '</strong></span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="btn-row">' +
+              actionButtons +
+              waBtn +
+              invBtn +
+            '</div>' +
+          '</article>'
+        );
       }).join("");
     }
 
@@ -690,45 +689,48 @@
       }
     }
 
-    window.onVerify = (code) => postOperatorAction({ op_type: "verify", booking_code: code });
+    window.onVerify = function (code) {
+      postOperatorAction({ op_type: "verify", booking_code: code });
+    };
 
-    window.onReject = (code) => {
-      if (!confirm(`Tolak / batalkan pesanan ${code}?`)) return;
+    window.onReject = function (code) {
+      if (!confirm("Tolak / batalkan pesanan " + code + "?")) return;
       postOperatorAction({ op_type: "reject", booking_code: code });
     };
 
-    window.openDpModal = (code) => {
-      const o = orders.find((x) => x.bookingCode === code);
+    window.openDpModal = function (code) {
+      const o = orders.find(function (x) { return x.bookingCode === code; });
       if (!o) return;
-      pendingModal = { type: "confirm_dp", code };
-      elModalTitle.textContent = `Konfirmasi DP / Lunas — ${code}`;
-      elModalDesc.textContent = `${o.name} · ${o.vehicle}\nTotal: Rp ${fmtRp(o.total)} | DP Min (50%): Rp ${fmtRp(o.dpMin)}. Masukkan nominal diterima (atau ${o.total} untuk Lunas 100%):`;
+      pendingModal = { type: "confirm_dp", code: code };
+      elModalTitle.textContent = "Konfirmasi DP / Lunas — " + code;
+      elModalDesc.textContent = o.name + " · " + o.vehicle + "\nTotal: Rp " + fmtRp(o.total) + " | DP Min (50%): Rp " + fmtRp(o.dpMin) + ". Masukkan nominal diterima (atau " + o.total + " untuk Lunas 100%):";
       elModalInput.value = o.dpMin;
       elModal.classList.add("open");
       elModalInput.focus();
     };
 
-    window.openSettleModal = (code) => {
-      const o = orders.find((x) => x.bookingCode === code);
+    window.openSettleModal = function (code) {
+      const o = orders.find(function (x) { return x.bookingCode === code; });
       if (!o) return;
       const rem = o.remainingBalance > 0 ? o.remainingBalance : Math.max(0, o.total - o.paidAmount);
-      pendingModal = { type: "settle", code };
-      elModalTitle.textContent = `Konfirmasi Pelunasan — ${code}`;
-      elModalDesc.textContent = `${o.name} · ${o.vehicle}\nSudah dibayar: Rp ${fmtRp(o.paidAmount)} | Sisa tagihan: Rp ${fmtRp(rem)}:`;
+      pendingModal = { type: "settle", code: code };
+      elModalTitle.textContent = "Konfirmasi Pelunasan — " + code;
+      elModalDesc.textContent = o.name + " · " + o.vehicle + "\nSudah dibayar: Rp " + fmtRp(o.paidAmount) + " | Sisa tagihan: Rp " + fmtRp(rem) + ":";
       elModalInput.value = rem;
       elModal.classList.add("open");
       elModalInput.focus();
     };
 
-    document.getElementById("btnModalCancel").addEventListener("click", () => {
+    document.getElementById("btnModalCancel").addEventListener("click", function () {
       pendingModal = null;
       elModal.classList.remove("open");
     });
 
-    document.getElementById("btnModalConfirm").addEventListener("click", () => {
+    document.getElementById("btnModalConfirm").addEventListener("click", function () {
       if (!pendingModal) return;
       const amt = elModalInput.value.trim();
-      const { type, code } = pendingModal;
+      const type = pendingModal.type;
+      const code = pendingModal.code;
       pendingModal = null;
       elModal.classList.remove("open");
       if (type === "confirm_dp") {
@@ -738,17 +740,17 @@
       }
     });
 
-    document.getElementById("btnRefresh").addEventListener("click", () => fetchOrders(false));
-    document.getElementById("btnPast").addEventListener("click", () => postOperatorAction({ op_type: "mark_past_completed" }));
+    document.getElementById("btnRefresh").addEventListener("click", function () { fetchOrders(false); });
+    document.getElementById("btnPast").addEventListener("click", function () { postOperatorAction({ op_type: "mark_past_completed" }); });
 
-    elSearch.addEventListener("input", (e) => {
+    elSearch.addEventListener("input", function (e) {
       searchQuery = e.target.value;
       renderOrders();
     });
 
-    document.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+    document.querySelectorAll(".chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
         chip.classList.add("active");
         currentFilter = chip.dataset.filter;
         renderOrders();
@@ -756,12 +758,12 @@
     });
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
     }
 
     updateNotifButtonUi();
     fetchOrders(false);
-    setInterval(() => {
+    setInterval(function () {
       if (document.visibilityState === "visible") fetchOrders(true);
     }, POLL_INTERVAL_MS);
   </script>
