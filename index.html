@@ -356,8 +356,8 @@
     </div>
 
     <div class="filter-row">
-      <button class="chip active" type="button" data-filter="active">Aktif (Sembunyikan Selesai/Batal)</button>
-      <button class="chip" type="button" data-filter="all">Semua Pesanan</button>
+      <button class="chip active" type="button" data-filter="all">Semua Pesanan</button>
+      <button class="chip" type="button" data-filter="active">Aktif (Sembunyikan Selesai/Batal)</button>
       <button class="chip" type="button" data-filter="verify">Menunggu Verifikasi</button>
       <button class="chip" type="button" data-filter="dp">Menunggu Bayar / DP</button>
       <button class="chip" type="button" data-filter="sched">Menunggu Jadwal</button>
@@ -397,7 +397,7 @@
     const POLL_INTERVAL_MS = 45000;
 
     let orders = [];
-    let currentFilter = "active";
+    let currentFilter = "all";
     let searchQuery = "";
     let isBusy = false;
     let pendingModal = null;
