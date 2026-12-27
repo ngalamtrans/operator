@@ -213,6 +213,8 @@
     .b-sched { background: rgba(96, 165, 250, 0.18); color: var(--blue); border: 1px solid rgba(96, 165, 250, 0.4); }
     .b-done { background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4); }
     .b-cancel { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.4); }
+    .b-run-dp { background: rgba(192, 132, 252, 0.2); color: #C084FC; border: 1px solid rgba(192, 132, 252, 0.45); }
+    .b-run-paid { background: rgba(45, 212, 191, 0.22); color: #2DD4BF; border: 1px solid rgba(45, 212, 191, 0.5); }
 
     .info-block {
       font-size: 13px;
@@ -359,6 +361,7 @@
     <div class="filter-row">
       <button class="chip active" type="button" data-filter="all">Semua Pesanan</button>
       <button class="chip" type="button" data-filter="active">Aktif (Sembunyikan Selesai/Batal)</button>
+      <button class="chip" type="button" data-filter="running">Sedang Berjalan</button>
       <button class="chip" type="button" data-filter="verify">Menunggu Verifikasi</button>
       <button class="chip" type="button" data-filter="dp">Menunggu Bayar / DP</button>
       <button class="chip" type="button" data-filter="sched">Menunggu Jadwal</button>
@@ -431,16 +434,16 @@
     }
 
     function esc(s) {
-  return String(s || "").replace(/[&<>"']/g, function (m) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[m];
-  });
-}
+      return String(s || "").replace(/[&<>"']/g, function (m) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[m];
+      });
+    }
 
     function playAlertBeep() {
       try {
@@ -567,20 +570,29 @@
       }
     }
 
-    function badgeClass(stage) {
-      if (stage === "Action") return "b-verify";
-      if (stage === "Konfirmasi DP") return "b-dp";
-      if (stage === "Lunas") return "b-sched";
-      if (stage === "Selesai / Lunas") return "b-done";
+    function isRunningOrder(o) {
+      return String(o.statusBadge || "").toLowerCase().indexOf("sedang berjalan") !== -1;
+    }
+
+    function badgeClass(o) {
+      const badge = String(o.statusBadge || "").toLowerCase();
+      if (badge.indexOf("lunas - sedang berjalan") !== -1) return "b-run-paid";
+      if (badge.indexOf("dp - sedang berjalan") !== -1) return "b-run-dp";
+      if (o.stage === "Action") return "b-verify";
+      if (o.stage === "Konfirmasi DP") return "b-dp";
+      if (o.stage === "Lunas") return "b-sched";
+      if (o.stage === "Selesai / Lunas") return "b-done";
       return "b-cancel";
     }
 
     function matchesFilter(o) {
-      const doneOrCancel = o.stage === "Selesai / Lunas" || o.stage === "Dibatalkan / Ditolak";
+      const running = isRunningOrder(o);
+      const doneOrCancel = !running && (o.stage === "Selesai / Lunas" || o.stage === "Dibatalkan / Ditolak");
       if (currentFilter === "active") return !doneOrCancel;
+      if (currentFilter === "running") return running;
       if (currentFilter === "verify") return o.stage === "Action";
       if (currentFilter === "dp") return o.stage === "Konfirmasi DP";
-      if (currentFilter === "sched") return o.stage === "Lunas";
+      if (currentFilter === "sched") return o.stage === "Lunas" && !running;
       if (currentFilter === "done") return doneOrCancel;
       return true;
     }
@@ -639,7 +651,7 @@
           '<article class="card ' + (isNew ? "is-new" : "") + '">' +
             '<div class="card-top">' +
               '<div class="code-box">' + esc(o.bookingCode) + (isNew ? ' <span class="badge b-verify">BARU</span>' : "") + '</div>' +
-              '<span class="badge ' + badgeClass(o.stage) + '">' + esc(o.statusBadge) + '</span>' +
+              '<span class="badge ' + badgeClass(o) + '">' + esc(o.statusBadge) + '</span>' +
             '</div>' +
             '<div class="info-block">' +
               '<div class="name">' + esc(o.name) + ' <span class="sub">(' + esc(o.phone) + ')</span></div>' +
