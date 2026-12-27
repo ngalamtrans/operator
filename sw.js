@@ -1,8 +1,7 @@
-const CACHE_NAME = "ngalamtrans-operator-v3";
+const CACHE_NAME = "ngalamtrans-operator-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./custom-booking.html",
   "./manifest.json"
 ];
 
