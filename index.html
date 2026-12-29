@@ -622,21 +622,32 @@
         const isNew = highlightedCodes.has(o.bookingCode);
         let actionButtons = "";
 
+                const ktpBtn = o.ktpUrl
+          ? '<a class="btn btn-ghost" href="' + esc(o.ktpUrl) + '" target="_blank" rel="noopener">🪪 ID CARD</a>'
+          : "";
+
         if (o.stage === "Action") {
           actionButtons =
             '<button class="btn btn-yellow" type="button" onclick="onVerify(\'' + esc(o.bookingCode) + '\')">✓ Verifikasi & Invoice</button>' +
+            ktpBtn +
             '<button class="btn btn-red" type="button" onclick="onReject(\'' + esc(o.bookingCode) + '\')">Tolak</button>';
         } else if (o.stage === "Konfirmasi DP") {
           actionButtons =
             '<button class="btn btn-yellow" type="button" onclick="openDpModal(\'' + esc(o.bookingCode) + '\')">💰 Proses DP / Lunas</button>' +
+            ktpBtn +
             '<button class="btn btn-red" type="button" onclick="onReject(\'' + esc(o.bookingCode) + '\')">Tolak</button>';
         } else if (o.stage === "Lunas") {
           actionButtons =
-            '<button class="btn btn-blue" type="button" onclick="openSettleModal(\'' + esc(o.bookingCode) + '\')">✅ Proses Lunas</button>';
+            '<button class="btn btn-blue" type="button" onclick="openSettleModal(\'' + esc(o.bookingCode) + '\')">✅ Proses Lunas</button>' +
+            ktpBtn;
         } else if (o.stage === "Selesai / Lunas") {
-          actionButtons = '<span class="badge b-done" style="padding:9px 12px;flex:1;">Selesai / Lunas</span>';
+          actionButtons =
+            '<span class="badge b-done" style="padding:9px 12px;flex:1;">Selesai / Lunas</span>' +
+            ktpBtn;
         } else {
-          actionButtons = '<span class="badge b-cancel" style="padding:9px 12px;flex:1;">Dibatalkan / Ditolak</span>';
+          actionButtons =
+            '<span class="badge b-cancel" style="padding:9px 12px;flex:1;">Dibatalkan / Ditolak</span>' +
+            ktpBtn;
         }
 
         const waBtn = o.waLink
